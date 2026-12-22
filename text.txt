@@ -1,0 +1,96 @@
+PS C:\WINDOWS\System32> ssh-keygen -t ed25519 -C "deploy@vps"
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (C:\Users\ldh2k/.ssh/id_ed25519): 123456
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Saving key "123456" failed: Permission denied
+PS C:\WINDOWS\System32> cd ~
+PS C:\Users\ldh2k> ssh-keygen -t ed25519 -C "deploy@vps"
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (C:\Users\ldh2k/.ssh/id_ed25519):
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\ldh2k/.ssh/id_ed25519
+Your public key has been saved in C:\Users\ldh2k/.ssh/id_ed25519.pub
+The key fingerprint is:
+SHA256:IIgkEkBg3kJc6ekIdZZR5H9fQJdV9QPQAndeigAhtTg deploy@vps
+The key's randomart image is:
++--[ED25519 256]--+
+|@*..o*++oo.o+o.+*|
+|Booo+.o . oo+o= .|
+|.+o+oEo.   .oo ..|
+|. .o ..o     .  .|
+|. o     S .   .  |
+| . .     . . .   |
+|            .    |
+|                 |
+|                 |
++----[SHA256]-----+
+PS C:\Users\ldh2k> Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub | ssh deploy@223.130.11.31 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+deploy@223.130.11.31's password:
+PS C:\Users\ldh2k> ssh deploy@223.130.11.31
+Welcome to Ubuntu 22.04.1 LTS (GNU/Linux 5.15.0-46-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/advantage
+
+  System information as of Tue Dec 22 10:52:07 PM +07 2026
+
+  System load:  0.001953125        Processes:                93
+  Usage of /:   23.2% of 19.59GB   Users logged in:          0
+  Memory usage: 24%                IPv4 address for docker0: 172.17.0.1
+  Swap usage:   0%                 IPv4 address for eth0:    223.130.11.31
+
+ * Super-optimized for small spaces - read how we shrank the memory
+   footprint of MicroK8s to make it the smallest full K8s around.
+
+   https://ubuntu.com/blog/microk8s-memory-optimisation
+
+364 updates can be applied immediately.
+272 of these updates are standard security updates.
+To see these additional updates run: apt list --upgradable
+
+New release '24.04.5 LTS' available.
+Run 'do-release-upgrade' to upgrade to it.
+
+
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+deploy@azvps-tqgddns7q:~$ sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+sudo nano /etc/ssh/sshd_config
+[sudo] password for deploy:
+deploy@azvps-tqgddns7q:~$ sudo nano /etc/ssh/sshd_config
+deploy@azvps-tqgddns7q:~$ sudo grep -rnE "PermitRootLogin|PasswordAuthentication" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+/etc/ssh/sshd_config:33:PermitRootLogin yes
+/etc/ssh/sshd_config:57:PasswordAuthentication yes
+/etc/ssh/sshd_config:79:# PasswordAuthentication.  Depending on your PAM configuration,
+/etc/ssh/sshd_config:81:# the setting of "PermitRootLogin without-password".
+/etc/ssh/sshd_config:83:# PAM authentication, then enable this but set PasswordAuthentication
+/etc/ssh/sshd_config:123:PasswordAuthentication yes
+deploy@azvps-tqgddns7q:~$ sudo sshd -t
+deploy@azvps-tqgddns7q:~$ sudo systemctl restart ssh
+deploy@azvps-tqgddns7q:~$ sudo sshd -T | grep -E "^(permitrootlogin|passwordauthentication|pubkeyauthentication)"
+
+
+permitrootlogin yes
+pubkeyauthentication yes
+passwordauthentication yes
+deploy@azvps-tqgddns7q:~$ sudo nano /etc/ssh/sshd_config
+deploy@azvps-tqgddns7q:~$ sudo grep -rnE "PermitRootLogin|PasswordAuthentication" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+/etc/ssh/sshd_config:33:PermitRootLogin no
+/etc/ssh/sshd_config:57:PasswordAuthentication no
+/etc/ssh/sshd_config:79:# PasswordAuthentication.  Depending on your PAM configuration,
+/etc/ssh/sshd_config:81:# the setting of "PermitRootLogin without-password".
+/etc/ssh/sshd_config:83:# PAM authentication, then enable this but set PasswordAuthentication
+/etc/ssh/sshd_config:123:PasswordAuthentication yes
+deploy@azvps-tqgddns7q:~$ sudo sshd -t
+deploy@azvps-tqgddns7q:~$ sudo systemctl restart ssh
+deploy@azvps-tqgddns7q:~$ sudo sshd -T | grep -E "^(permitrootlogin|passwordauthentication|pubkeyauthentication)"
+
+
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+deploy@azvps-tqgddns7q:~$
